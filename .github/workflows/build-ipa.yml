@@ -25,7 +25,8 @@ jobs:
       - name: Archive (unsigned)
         run: |
           set -euo pipefail
-          xcodebuild \
+          mkdir -p build
+          if ! xcodebuild \
             -project Noor.xcodeproj \
             -scheme Noor \
             -configuration Release \
@@ -36,9 +37,26 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
-            DEVELOPMENT_TEAM=""
+            DEVELOPMENT_TEAM="" > build/xcodebuild.log 2>&1; then
+            echo "::group::Build errors"
+            grep -n -E "error:|BUILD FAILED|The following build commands failed" build/xcodebuild.log | tail -n 80 || true
+            echo "::endgroup::"
+            tail -n 60 build/xcodebuild.log || true
+            exit 1
+          fi
+          echo "Archive OK"
+          tail -n 5 build/xcodebuild.log
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build/xcodebuild.log
+          if-no-files-found: ignore
 
       - name: Package IPA
+        if: success()
         run: |
           set -euo pipefail
           mkdir -p Payload
@@ -47,6 +65,7 @@ jobs:
           ls -lh Noor-unsigned.ipa
 
       - name: Upload IPA
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: Noor-ipa
