@@ -71,7 +71,8 @@ struct SettingsView: View {
                                 .foregroundStyle(NoorTheme.inkSoft)
 
                             Menu {
-                                ForEach(UserSettings.prayerMethods, id: \.id) { method in
+                                ForEach(UserSettings.prayerMethods.indices, id: \.self) { index in
+                                    let method = UserSettings.prayerMethods[index]
                                     Button {
                                         store.settings.prayerMethod = method.id
                                     } label: {
