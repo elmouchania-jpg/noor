@@ -257,6 +257,12 @@ struct SectionHeader: View {
     var actionTitle: String? = nil
     var action: (() -> Void)? = nil
 
+    init(_ title: String, actionTitle: String? = nil, action: (() -> Void)? = nil) {
+        self.title = title
+        self.actionTitle = actionTitle
+        self.action = action
+    }
+
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
             Text(title)
