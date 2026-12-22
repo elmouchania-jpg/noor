@@ -1,0 +1,8 @@
+.DS_Store
+xcuserdata/
+*.xcuserstate
+DerivedData/
+build/
+.build/
+# Gegenereerd met scripts/make_icon.py (ook in de GitHub-build)
+Noor/Assets.xcassets/AppIcon.appiconset/AppIcon.png
